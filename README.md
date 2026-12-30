@@ -23,6 +23,8 @@ The app is published at https://petra.pervan.org/datetime/. Every push to `main`
 
 The address comes from GitHub: a repository named `datetime` on the `ppervan` account, with Pages switched on, is served under that account's custom domain. In the repository, Settings > Pages > Source must be "GitHub Actions". To publish elsewhere, change `SITE` in `vite.config.ts`.
 
+**Hidden from search while testing.** `index.html` has a `robots` `noindex` tag, which the build copies to every page. Delete that line at launch.
+
 The build writes one HTML file per idea (`static-pages.ts`), so shared links work and show the idea's title. All other addresses fall back to `404.html`, which opens the app.
 
 ## Where things are

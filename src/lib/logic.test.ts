@@ -3,6 +3,7 @@ import { CATEGORIES } from '../data/categories'
 import { IDEAS } from '../data/ideas'
 import { SLOTS, clampSlot, clock, slotsFor, stepMinutes } from './duration'
 import { inSeason } from './season'
+import { advance } from './useSession'
 import { ideaCount, matching, nextIdea, readFilters, writeFilters } from './filters'
 
 describe('content', () => {
@@ -93,6 +94,25 @@ describe('filters', () => {
     expect(new Set(shown).size).toBe(5)
     expect(nextIdea(pool, seen, id)).toBeDefined()
     expect(nextIdea(pool.slice(0, 1), new Set(), pool[0]!.id)).toBeUndefined()
+  })
+})
+
+describe('session', () => {
+  const step = (seconds: number, waits = false) => ({ seconds, waits })
+  const start = { step: 0, elapsed: 0 }
+
+  it('moves through ordinary steps by itself', () => {
+    const steps = [step(60), step(120)]
+    expect(advance(steps, start, 59)).toEqual({ step: 0, elapsed: 59 })
+    expect(advance(steps, start, 60)).toEqual({ step: 1, elapsed: 0 })
+    expect(advance(steps, start, 500)).toEqual({ step: 2, elapsed: 0 })
+  })
+
+  it('stops at a step that waits, however long it takes', () => {
+    const steps = [step(60), step(120, true), step(60)]
+    expect(advance(steps, start, 90)).toEqual({ step: 1, elapsed: 30 })
+    expect(advance(steps, start, 99999)).toEqual({ step: 1, elapsed: 120 })
+    expect(advance(steps, { step: 2, elapsed: 0 }, 99999)).toEqual({ step: 3, elapsed: 0 })
   })
 })
 

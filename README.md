@@ -45,4 +45,6 @@ Two fields decide when an idea is suggested:
 
 Ideas are for a general audience: massage and closeness are fine, 18+ content is not.
 
+If couples ask each other questions in a step, list them in that step's `prompts`. The timer shows them one at a time, only during that step, and says when all have been passed. A step with questions doesn't end by itself: when its time is up, it waits for the couple to tap "Dalje".
+
 Each step has a `share`, not a fixed duration. The app splits the length the couple picks between the steps in that proportion, so one idea works for every length between `min` and `max`. Tests check that ids are unique, that minutes add up, and that every category has an idea for every length in every month.

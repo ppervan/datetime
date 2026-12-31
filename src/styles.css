@@ -281,7 +281,6 @@ input[type='range']::-moz-range-thumb {
 .steps li + li { border-top: 1px solid #f3bfc4; }
 .steps strong { font: 700 26px/1 var(--display); white-space: nowrap; }
 .steps strong small { font-size: 15px; font-weight: 600; }
-.question { font: 600 22px/1.25 var(--display); margin-bottom: 4px; }
 .tip { padding: 16px 18px; border-radius: 16px; background: #ffcfd3; }
 
 .more { background: var(--deep); }
@@ -318,9 +317,11 @@ input[type='range']::-moz-range-thumb {
 .now { margin-bottom: auto; text-align: center; text-wrap: balance; }
 .now > p:first-child { color: var(--one); }
 .clock { font: 700 clamp(60px, 17vw, 96px)/1.05 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.no-rush { font-size: clamp(44px, 13vw, 72px); letter-spacing: -0.02em; }
 .now h1 { max-width: 24em; margin: 10px auto 0; font-size: clamp(21px, 3.4vw, 28px); font-weight: 600; line-height: 1.25; letter-spacing: 0; }
 .now h1 + p { margin-top: 12px; }
 .prompt { display: grid; justify-items: center; gap: 16px; margin-top: 24px; padding: 22px; border-radius: 24px; background: var(--both); color: var(--ink); }
+.prompt small { display: block; margin-top: 8px; color: #7a2b40; }
 .prompt p { font: 650 23px/1.25 var(--display); text-wrap: balance; }
 .prompt button { border-color: #d98a98; min-height: 46px; }
 .controls { display: flex; gap: 10px; }

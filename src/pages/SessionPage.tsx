@@ -20,16 +20,21 @@ function Session({ idea }: { idea: Idea }) {
   const requested = readFilters(params)
   const slot = clampSlot(idea, requested.slot)
   const search = writeFilters({ ...requested, slot })
-  const minutes = useMemo(() => stepMinutes(idea.steps, slot), [idea, slot])
+  const steps = useMemo(() => {
+    const minutes = stepMinutes(idea.steps, slot)
+    // Questions shouldn't be cut off mid-conversation, so those steps wait for the couple.
+    return idea.steps.map((s, i) => ({ seconds: minutes[i]! * 60, waits: Boolean(s.prompts) }))
+  }, [idea, slot])
 
-  const session = useSession(minutes)
-  const { step, done, running } = session
+  const session = useSession(steps)
+  const { step, done, running, waiting } = session
   const [sound, setSound] = useState(true)
-  const [prompt, setPrompt] = useState(0)
+  // Questions passed in each step, so going back to a step picks up where it stopped.
+  const [passed, setPassed] = useState<Record<number, number>>({})
   useWakeLock(running && !done)
 
-  // One marker per step plus the end, so the chime also plays on the finish.
-  const marker = done ? minutes.length : step
+  // Rises with every step, on the finish, and when the time of a waiting step is up.
+  const marker = step + (waiting ? 0.5 : 0)
   const last = useRef(marker)
   useEffect(() => {
     if (marker > last.current && sound) chime()
@@ -53,6 +58,9 @@ function Session({ idea }: { idea: Idea }) {
     )
   }
 
+  const { text, prompts } = idea.steps[step]!
+  const nextLabel = step === steps.length - 1 ? 'Završi' : 'Dalje'
+
   return (
     <main className="session">
       <title>{`${idea.title} | Date Time`}</title>
@@ -64,25 +72,60 @@ function Session({ idea }: { idea: Idea }) {
       </nav>
       <Circles together={session.progress} />
       <div className="now">
-        <p>{idea.title}, korak {step + 1} od {minutes.length}</p>
-        <p className="clock" role="timer">{clock(session.stepLeft)}</p>
-        <h1 aria-live="polite">{idea.steps[step]!.text}</h1>
-        {idea.prompts && (
-          <div className="prompt">
-            <p aria-live="polite">{idea.prompts[prompt % idea.prompts.length]}</p>
-            <button type="button" onClick={() => setPrompt(prompt + 1)}>Sljedeće pitanje</button>
-          </div>
+        <p>{idea.title}, korak {step + 1} od {steps.length}</p>
+        {waiting ? (
+          <p className="clock no-rush">Bez žurbe</p>
+        ) : (
+          <p className="clock" role="timer">{clock(session.stepLeft)}</p>
+        )}
+        <p aria-live="polite">
+          {waiting && `Vrijeme za ovaj korak je prošlo. Kad ste spremni, dodirnite „${nextLabel}”.`}
+        </p>
+        <h1 aria-live="polite">{text}</h1>
+        {prompts && (
+          <Questions
+            list={prompts}
+            passed={passed[step] ?? 0}
+            onChange={(count) => setPassed({ ...passed, [step]: count })}
+          />
         )}
       </div>
       <div className="controls">
         <button type="button" onClick={session.back} disabled={step === 0}>Natrag</button>
-        <button type="button" className="primary" onClick={session.toggle}>
+        <button
+          type="button"
+          className={waiting ? undefined : 'primary'}
+          onClick={session.toggle}
+          disabled={waiting}
+        >
           {running ? 'Pauza' : 'Nastavi'}
         </button>
-        <button type="button" onClick={session.next}>
-          {step === minutes.length - 1 ? 'Završi' : 'Dalje'}
+        <button type="button" className={waiting ? 'primary' : undefined} onClick={session.next}>
+          {nextLabel}
         </button>
       </div>
     </main>
+  )
+}
+
+interface QuestionsProps {
+  list: string[]
+  passed: number
+  onChange: (passed: number) => void
+}
+
+function Questions({ list, passed, onChange }: QuestionsProps) {
+  const question = list[passed]
+  const isLast = passed === list.length - 1
+  return (
+    <div className="prompt">
+      <div aria-live="polite">
+        <p>{question ?? 'Prošli ste sva pitanja.'}</p>
+        <small>{question ? `Pitanje ${passed + 1} od ${list.length}` : 'Nastavite razgovor ili krenite dalje.'}</small>
+      </div>
+      <button type="button" onClick={() => onChange(question ? passed + 1 : 0)}>
+        {!question ? 'Pitanja ispočetka' : isLast ? 'Završi pitanja' : 'Sljedeće pitanje'}
+      </button>
+    </div>
   )
 }

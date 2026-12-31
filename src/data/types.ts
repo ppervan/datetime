@@ -18,6 +18,8 @@ export interface Step {
   text: string
   /** Relative weight. Minutes are computed from the length the couple picks. */
   share: number
+  /** Questions for this step, shown one at a time during the session. */
+  prompts?: string[]
 }
 
 export interface Idea {
@@ -36,7 +38,5 @@ export interface Idea {
   season?: Season
   needs: string[]
   steps: Step[]
-  /** Questions shown one at a time during the session. */
-  prompts?: string[]
   tip?: string
 }

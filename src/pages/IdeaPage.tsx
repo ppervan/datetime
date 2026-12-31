@@ -123,13 +123,6 @@ function IdeaView({ idea }: { idea: Idea }) {
             </ol>
           </section>
 
-          {idea.prompts && (
-            <section>
-              <h2>Prvo pitanje</h2>
-              <p className="question">{idea.prompts[0]}</p>
-              <p>Ostala se otvaraju kad krenete.</p>
-            </section>
-          )}
           {idea.tip && <p className="tip">{idea.tip}</p>}
         </div>
       </article>

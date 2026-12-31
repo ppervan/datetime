@@ -1,6 +1,6 @@
 # Date Time
 
-A web app that suggests things for couples to do together. They pick how much time they have, what they feel like and where they are; the app proposes an idea and guides them through it. The interface is in Croatian.
+A web app that suggests things for couples to do together. They pick how much time they have, what they feel like and where they are; the app proposes an idea and guides them through it. It is in Croatian and English.
 
 ## Run it
 
@@ -31,12 +31,20 @@ The build writes one HTML file per idea (`static-pages.ts`), so shared links wor
 
 | Path | What |
 | --- | --- |
-| `src/data/ideas.ts` | All ideas. Add new ones here. |
+| `src/data/ideas.hr.ts` | All ideas, in Croatian. Add new ones here. |
+| `src/data/ideas.en.ts` | English texts of the same ideas |
+| `src/data/interface.ts` | All other texts, in both languages |
 | `src/data/categories.ts` | Activity types and their order |
-| `src/lib/` | Filtering, durations, favourites, session timer |
+| `src/lib/` | Languages, filtering, durations, favourites, session timer |
 | `src/pages/` | Home, idea, guided session, saved |
 
+## Languages
+
+Croatian is the default. English has the same addresses under `/en/`, e.g. `/en/ideja/masaza-saka`. The HR/EN switch stays on the same page and keeps a running session going. The last choice is remembered for the next time the home page is opened.
+
 ## Adding an idea
+
+Write the idea in `ideas.hr.ts`, then add its English texts to `ideas.en.ts` under the same `id`, with the same number of steps, questions and `needs`. The tests name any idea whose English version is missing or doesn't match, and nothing is published until that's fixed. To delete an idea, remove it from both files.
 
 Two fields decide when an idea is suggested:
 

@@ -22,12 +22,19 @@ export interface Step {
   prompts?: string[]
 }
 
-export interface Idea {
+/** The words of an idea, which exist in every language. English is in ideas.en.ts. */
+export interface IdeaText {
+  title: string
+  summary: string
+  needs: string[]
+  steps: Pick<Step, 'text' | 'prompts'>[]
+  tip?: string
+}
+
+export interface Idea extends IdeaText {
   /** Used in the URL, so don't change it once published. */
   id: string
   category: CategoryId
-  title: string
-  summary: string
   /** Shortest and longest sensible length, in minutes. */
   min: number
   max: number
@@ -36,7 +43,5 @@ export interface Idea {
   free: boolean
   /** Leave out if it works all year. */
   season?: Season
-  needs: string[]
   steps: Step[]
-  tip?: string
 }

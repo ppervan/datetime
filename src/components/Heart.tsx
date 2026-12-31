@@ -1,5 +1,6 @@
 import type { Idea } from '../data/types'
 import { toggleFavourite, useFavourites } from '../lib/favourites'
+import { useLanguage } from '../lib/useLanguage'
 
 /** Outline when empty. When full, each half is one person's colour. */
 export function Heart({ full }: { full: boolean }) {
@@ -25,17 +26,18 @@ export function Heart({ full }: { full: boolean }) {
 
 export function HeartButton({ idea, withText = false }: { idea: Idea; withText?: boolean }) {
   const saved = useFavourites().includes(idea.id)
+  const { ui, textOf } = useLanguage()
   const toggle = () => toggleFavourite(idea.id)
   return withText ? (
     <button type="button" className="heart-text" onClick={toggle}>
       <Heart full={saved} />
-      {saved ? 'Spremljeno' : 'Spremi'}
+      {saved ? ui.saved : ui.save}
     </button>
   ) : (
     <button
       type="button"
       className="heart"
-      aria-label={`Spremi: ${idea.title}`}
+      aria-label={ui.saveIdea(textOf(idea).title)}
       aria-pressed={saved}
       onClick={toggle}
     >

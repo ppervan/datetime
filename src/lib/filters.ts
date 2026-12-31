@@ -20,7 +20,7 @@ export function readFilters(params: URLSearchParams): Filters {
   const place = params.get('g')
   return {
     slot,
-    categories: CATEGORIES.map((c) => c.id).filter((id) => wanted.includes(id)),
+    categories: CATEGORIES.filter((id) => wanted.includes(id)),
     place: place === 'kuca' || place === 'vani' ? place : 'sve',
     freeOnly: params.get('b') === '1',
   }
@@ -65,10 +65,4 @@ export function nextIdea(
     fresh = others
   }
   return fresh[Math.floor(random() * fresh.length)]
-}
-
-const plural = new Intl.PluralRules('hr')
-export function ideaCount(n: number): string {
-  const form = plural.select(n)
-  return `${n} ${form === 'one' ? 'ideja' : form === 'few' ? 'ideje' : 'ideja'}`
 }

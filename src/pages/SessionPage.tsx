@@ -2,10 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { Circles } from '../components/Circles'
 import { HeartButton } from '../components/Heart'
-import { IDEAS } from '../data/ideas'
+import { LanguageSwitch } from '../components/LanguageSwitch'
+import { IDEAS } from '../data/ideas.hr'
 import type { Idea } from '../data/types'
 import { clampSlot, clock, stepMinutes } from '../lib/duration'
 import { readFilters, writeFilters } from '../lib/filters'
+import { useLanguage } from '../lib/useLanguage'
 import { chime, useSession, useWakeLock } from '../lib/useSession'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -16,6 +18,9 @@ export function SessionPage() {
 }
 
 function Session({ idea }: { idea: Idea }) {
+  const { ui, path, textOf } = useLanguage()
+  const texts = textOf(idea)
+  const { title } = texts
   const [params] = useSearchParams()
   const requested = readFilters(params)
   const slot = clampSlot(idea, requested.slot)
@@ -44,42 +49,43 @@ function Session({ idea }: { idea: Idea }) {
   if (done) {
     return (
       <main className="session">
-        <title>{`Gotovo: ${idea.title}`}</title>
+        <title>{`${ui.finished}: ${title}`}</title>
         <Circles together={1} />
         <div className="now">
-          <h1>To je bilo vaše vrijeme.</h1>
-          <p>Ako vam je lijepo, ostanite još malo. Nitko ne mjeri.</p>
+          <h1>{ui.finishedTitle}</h1>
+          <p>{ui.finishedText}</p>
         </div>
         <div className="controls">
           <HeartButton idea={idea} withText />
-          <Link className="primary" to={`/${search}`}>Nova ideja</Link>
+          <Link className="primary" to={path(`/${search}`)}>{ui.newIdea}</Link>
         </div>
       </main>
     )
   }
 
-  const { text, prompts } = idea.steps[step]!
-  const nextLabel = step === steps.length - 1 ? 'Završi' : 'Dalje'
+  const { text, prompts } = texts.steps[step]!
+  const nextLabel = step === steps.length - 1 ? ui.finish : ui.next
 
   return (
     <main className="session">
-      <title>{`${idea.title} | Date Time`}</title>
+      <title>{`${title} | Date Time`}</title>
       <nav>
-        <Link to={`/ideja/${idea.id}${search}`}>Prekini</Link>
+        <Link to={path(`/ideja/${idea.id}${search}`)}>{ui.stop}</Link>
+        <LanguageSwitch />
         <button type="button" aria-pressed={sound} onClick={() => setSound(!sound)}>
-          Zvuk: {sound ? 'uključen' : 'isključen'}
+          {ui.sound(sound)}
         </button>
       </nav>
       <Circles together={session.progress} />
       <div className="now">
-        <p>{idea.title}, korak {step + 1} od {steps.length}</p>
+        <p>{title}, {ui.step(step + 1, steps.length)}</p>
         {waiting ? (
-          <p className="clock no-rush">Bez žurbe</p>
+          <p className="clock no-rush">{ui.noRush}</p>
         ) : (
           <p className="clock" role="timer">{clock(session.stepLeft)}</p>
         )}
         <p aria-live="polite">
-          {waiting && `Vrijeme za ovaj korak je prošlo. Kad ste spremni, dodirnite „${nextLabel}”.`}
+          {waiting && ui.timeUp(nextLabel)}
         </p>
         <h1 aria-live="polite">{text}</h1>
         {prompts && (
@@ -91,14 +97,14 @@ function Session({ idea }: { idea: Idea }) {
         )}
       </div>
       <div className="controls">
-        <button type="button" onClick={session.back} disabled={step === 0}>Natrag</button>
+        <button type="button" onClick={session.back} disabled={step === 0}>{ui.back}</button>
         <button
           type="button"
           className={waiting ? undefined : 'primary'}
           onClick={session.toggle}
           disabled={waiting}
         >
-          {running ? 'Pauza' : 'Nastavi'}
+          {running ? ui.pause : ui.resume}
         </button>
         <button type="button" className={waiting ? 'primary' : undefined} onClick={session.next}>
           {nextLabel}
@@ -115,16 +121,17 @@ interface QuestionsProps {
 }
 
 function Questions({ list, passed, onChange }: QuestionsProps) {
+  const { ui } = useLanguage()
   const question = list[passed]
   const isLast = passed === list.length - 1
   return (
     <div className="prompt">
       <div aria-live="polite">
-        <p>{question ?? 'Prošli ste sva pitanja.'}</p>
-        <small>{question ? `Pitanje ${passed + 1} od ${list.length}` : 'Nastavite razgovor ili krenite dalje.'}</small>
+        <p>{question ?? ui.allPassed}</p>
+        <small>{question ? ui.question(passed + 1, list.length) : ui.carryOn}</small>
       </div>
       <button type="button" onClick={() => onChange(question ? passed + 1 : 0)}>
-        {!question ? 'Pitanja ispočetka' : isLast ? 'Završi pitanja' : 'Sljedeće pitanje'}
+        {!question ? ui.restartQuestions : isLast ? ui.finishQuestions : ui.nextQuestion}
       </button>
     </div>
   )

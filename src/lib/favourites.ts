@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { IDEAS } from '../data/ideas'
+import { IDEAS } from '../data/ideas.hr'
 import type { Idea } from '../data/types'
 
 const KEY = 'datetime:favourites'

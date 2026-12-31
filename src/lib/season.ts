@@ -15,10 +15,3 @@ export function inSeason(season: Season | undefined, date: Date): boolean {
   const [from, to] = RANGES[season]
   return from <= to ? day >= from && day <= to : day >= from || day <= to
 }
-
-export const SEASON_LABELS: Record<Season, string> = {
-  toplo: 'za toplije dane',
-  hladno: 'za hladnije dane',
-  zima: 'za zimu',
-  blagdani: 'za blagdane',
-}

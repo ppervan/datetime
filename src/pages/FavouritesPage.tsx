@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { IdeaList } from '../components/IdeaList'
 import { findIdeas, useFavourites } from '../lib/favourites'
+import { useLanguage } from '../lib/useLanguage'
 
 export function FavouritesPage() {
+  const { ui, path } = useLanguage()
   const saved = useFavourites()
   // Un-hearted ideas stay listed until the page is left, so a slip can be undone.
   const [atOpen] = useState(saved)
@@ -12,17 +14,17 @@ export function FavouritesPage() {
 
   return (
     <main className="plain">
-      <title>Spremljeno | Date Time</title>
-      <h1>Spremljeno za poslije</h1>
+      <title>{`${ui.saved} | Date Time`}</title>
+      <h1>{ui.savedTitle}</h1>
       {ideas.length > 0 ? (
         <>
-          <p>Ideje se čuvaju samo u ovom pregledniku, na ovom uređaju.</p>
+          <p>{ui.savedNote}</p>
           <IdeaList ideas={ideas} />
         </>
       ) : (
         <>
-          <p>Dodirnite srce uz ideju koja vam se sviđa i čekat će vas ovdje, na ovom uređaju.</p>
-          <Link className="primary" to="/">Pronađi prvu ideju</Link>
+          <p>{ui.savedEmpty}</p>
+          <Link className="primary" to={path('/')}>{ui.findFirst}</Link>
         </>
       )}
     </main>

@@ -1,23 +1,40 @@
 import { describe, expect, it } from 'vitest'
 import { CATEGORIES } from '../data/categories'
-import { IDEAS } from '../data/ideas'
+import { IDEAS } from '../data/ideas.hr'
+import { IDEAS_EN } from '../data/ideas.en'
+import { INTERFACE } from '../data/interface'
+import type { IdeaText } from '../data/types'
 import { SLOTS, clampSlot, clock, slotsFor, stepMinutes } from './duration'
 import { inSeason } from './season'
 import { advance } from './useSession'
-import { ideaCount, matching, nextIdea, readFilters, writeFilters } from './filters'
+import { languageOf, pathIn } from './language'
+import { matching, nextIdea, readFilters, writeFilters } from './filters'
 
 describe('content', () => {
   it('has unique ids', () => {
     expect(new Set(IDEAS.map((i) => i.id)).size).toBe(IDEAS.length)
   })
 
-  it.each(CATEGORIES.map((c) => c.id))('%s has an idea for every length, all year', (id) => {
+  it.each(CATEGORIES)('%s has an idea for every length, all year', (id) => {
     for (const slot of SLOTS) {
       for (let month = 1; month <= 12; month++) {
         const filters = { slot, categories: [id], place: 'sve' as const, freeOnly: false }
         const pool = matching(IDEAS, filters, new Date(2026, month - 1, 15))
         expect(pool.length, `${id} / ${slot} min / month ${month}`).toBeGreaterThan(0)
       }
+    }
+  })
+
+  it('has an English version of every idea, matching step for step', () => {
+    const shape = ({ needs, steps, tip }: IdeaText) => ({
+      needs: needs.length,
+      questionsPerStep: steps.map((s) => s.prompts?.length ?? 0),
+      tip: Boolean(tip),
+    })
+    for (const idea of IDEAS) {
+      const english = IDEAS_EN[idea.id]
+      expect(english, `Add an English version of "${idea.id}" to ideas.en.ts`).toBeDefined()
+      expect(shape(english!), `English version of "${idea.id}" doesn't match`).toEqual(shape(idea))
     }
   })
 
@@ -117,10 +134,21 @@ describe('session', () => {
 })
 
 describe('formatting', () => {
-  it('uses Croatian plurals', () => {
-    expect([1, 2, 5, 11, 21, 22].map(ideaCount)).toEqual([
+  it('counts ideas correctly in both languages', () => {
+    const count = (n: number) => INTERFACE.hr.matches(n).split(' ').slice(0, 2).join(' ')
+    expect([1, 2, 5, 11, 21, 22].map(count)).toEqual([
       '1 ideja', '2 ideje', '5 ideja', '11 ideja', '21 ideja', '22 ideje',
     ])
+    expect(INTERFACE.en.matches(1)).toBe('1 idea matches your choices')
+    expect(INTERFACE.en.matches(2)).toBe('2 ideas match your choices')
+  })
+  it('finds the same page in the other language', () => {
+    expect(pathIn('en', '/')).toBe('/en/')
+    expect(pathIn('en', '/ideja/enigma?t=30')).toBe('/en/ideja/enigma?t=30')
+    expect(pathIn('en', '/en/spremljeno')).toBe('/en/spremljeno')
+    expect(pathIn('hr', '/en/spremljeno')).toBe('/spremljeno')
+    expect(pathIn('hr', '/en')).toBe('/')
+    expect([languageOf('/en/'), languageOf('/energija'), languageOf('/')]).toEqual(['en', 'hr', 'hr'])
   })
   it('formats the clock', () => {
     expect(clock(61)).toBe('1:01')

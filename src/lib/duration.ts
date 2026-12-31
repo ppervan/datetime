@@ -5,17 +5,6 @@ export const SLOTS = [15, 30, 45, 60, 90, 120, 180] as const
 export type Slot = (typeof SLOTS)[number]
 export const DEFAULT_SLOT: Slot = 45
 
-const LABELS: Record<Slot, string> = {
-  15: '15 minuta',
-  30: '30 minuta',
-  45: '45 minuta',
-  60: '1 sat',
-  90: 'sat i pol',
-  120: '2 sata',
-  180: '3 sata',
-}
-export const slotLabel = (slot: Slot) => LABELS[slot]
-
 export const fits = (idea: Idea, slot: Slot) => slot >= idea.min && slot <= idea.max
 
 export const slotsFor = (idea: Idea) => SLOTS.filter((slot) => fits(idea, slot))

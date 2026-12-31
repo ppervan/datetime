@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { Link, useHref, useNavigate, useParams, useSearchParams } from 'react-router'
 import { CategoryIcon } from '../components/CategoryIcon'
 import { HeartButton } from '../components/Heart'
-import { IdeaList, ideaFacts } from '../components/IdeaList'
-import { categoryName } from '../data/categories'
-import { IDEAS } from '../data/ideas'
+import { IdeaFacts, IdeaList } from '../components/IdeaList'
+import { IDEAS } from '../data/ideas.hr'
 import type { Idea } from '../data/types'
-import { clampSlot, slotLabel, slotsFor, stepMinutes } from '../lib/duration'
+import { clampSlot, slotsFor, stepMinutes } from '../lib/duration'
 import { matching, nextIdea, readFilters, writeFilters } from '../lib/filters'
+import { useLanguage } from '../lib/useLanguage'
 import { NotFoundPage } from './NotFoundPage'
 
 /** Ideas already shown since the app was opened. */
@@ -20,10 +20,12 @@ export function IdeaPage() {
 }
 
 function IdeaView({ idea }: { idea: Idea }) {
+  const { ui, path, textOf } = useLanguage()
+  const { title, summary, needs, steps, tip } = textOf(idea)
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const [copied, setCopied] = useState(false)
-  const path = useHref(`/ideja/${idea.id}`)
+  const address = useHref(path(`/ideja/${idea.id}`))
 
   const requested = readFilters(params)
   const filters = { ...requested, slot: clampSlot(idea, requested.slot) }
@@ -36,14 +38,14 @@ function IdeaView({ idea }: { idea: Idea }) {
 
   function another() {
     const next = nextIdea(pool, seen, idea.id)
-    if (next) navigate(`/ideja/${next.id}${search}`)
+    if (next) navigate(path(`/ideja/${next.id}${search}`))
   }
 
   async function share() {
-    const url = `${location.origin}${path}?t=${filters.slot}`
+    const url = `${location.origin}${address}?t=${filters.slot}`
     try {
       if (navigator.share) {
-        await navigator.share({ title: idea.title, text: idea.summary, url })
+        await navigator.share({ title, text: summary, url })
       } else {
         await navigator.clipboard.writeText(url)
         setCopied(true)
@@ -55,32 +57,32 @@ function IdeaView({ idea }: { idea: Idea }) {
 
   return (
     <main>
-      <title>{`${idea.title} | Date Time`}</title>
+      <title>{`${title} | Date Time`}</title>
       <article className="idea">
         <header>
           <div className="idea-top">
             <CategoryIcon id={idea.category} />
             <HeartButton idea={idea} withText />
           </div>
-          <p>{[categoryName(idea.category), ...ideaFacts(idea)].join(', ')}</p>
-          <h1>{idea.title}</h1>
-          <p className="summary">{idea.summary}</p>
+          <p><IdeaFacts idea={idea} /></p>
+          <h1>{title}</h1>
+          <p className="summary">{summary}</p>
 
           <div className="actions">
-            <Link className="primary" to={`/ideja/${idea.id}/start${search}`}>Krenimo</Link>
-            <button type="button" onClick={another} disabled={others.length === 0}>Druga ideja</button>
+            <Link className="primary" to={path(`/ideja/${idea.id}/start${search}`)}>{ui.start}</Link>
+            <button type="button" onClick={another} disabled={others.length === 0}>{ui.another}</button>
           </div>
           <div className="links">
             <button type="button" onClick={share}>
-              <span aria-live="polite">{copied ? 'Poveznica je kopirana' : 'Pošalji drugoj osobi'}</span>
+              <span aria-live="polite">{copied ? ui.copied : ui.share}</span>
             </button>
-            <Link to={`/${search}`}>Promijeni odabir</Link>
+            <Link to={path(`/${search}`)}>{ui.changeChoices}</Link>
           </div>
         </header>
 
         <div className="sheet">
           <fieldset>
-            <legend>Trajanje</legend>
+            <legend>{ui.duration}</legend>
             <div className="chips">
               {slotsFor(idea).map((slot) => (
                 <label key={slot}>
@@ -95,27 +97,27 @@ function IdeaView({ idea }: { idea: Idea }) {
                       })
                     }
                   />
-                  {slotLabel(slot)}
+                  {ui.slots[slot]}
                 </label>
               ))}
             </div>
           </fieldset>
 
-          {idea.needs.length > 0 && (
+          {needs.length > 0 && (
             <section>
-              <h2>Pripremite</h2>
-              <p>{idea.needs.join(', ')}</p>
+              <h2>{ui.prepare}</h2>
+              <p>{needs.join(', ')}</p>
             </section>
           )}
 
           <section>
-            <h2>Kako ide</h2>
+            <h2>{ui.howItGoes}</h2>
             <div className="bar" aria-hidden="true">
               {minutes.map((m, i) => <span key={i} style={{ flexGrow: m }} />)}
             </div>
             <ol className="steps">
-              {idea.steps.map((step, i) => (
-                <li key={step.text}>
+              {steps.map((step, i) => (
+                <li key={i}>
                   <strong>{minutes[i]} <small>min</small></strong>
                   <p>{step.text}</p>
                 </li>
@@ -123,13 +125,13 @@ function IdeaView({ idea }: { idea: Idea }) {
             </ol>
           </section>
 
-          {idea.tip && <p className="tip">{idea.tip}</p>}
+          {tip && <p className="tip">{tip}</p>}
         </div>
       </article>
 
       {others.length > 0 && (
         <section className="more">
-          <h2>Još za {slotLabel(filters.slot)}</h2>
+          <h2>{ui.moreFor(ui.slots[filters.slot])}</h2>
           <IdeaList ideas={others.slice(0, 6)} search={search} />
         </section>
       )}

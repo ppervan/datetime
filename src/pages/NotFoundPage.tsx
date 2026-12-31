@@ -1,12 +1,14 @@
 import { Link } from 'react-router'
+import { useLanguage } from '../lib/useLanguage'
 
 export function NotFoundPage() {
+  const { ui, path } = useLanguage()
   return (
     <main className="plain">
-      <title>Nije pronađeno | Date Time</title>
-      <h1>Ove stranice nema</h1>
-      <p>Poveznica je možda stara ili nepotpuna.</p>
-      <Link className="primary" to="/">Na početak</Link>
+      <title>{`${ui.notFound} | Date Time`}</title>
+      <h1>{ui.notFoundTitle}</h1>
+      <p>{ui.notFoundText}</p>
+      <Link className="primary" to={path('/')}>{ui.toStart}</Link>
     </main>
   )
 }

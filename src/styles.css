@@ -95,6 +95,26 @@ button:active > .heart-icon { transform: scale(0.8); }
 .saved-link { gap: 8px; }
 .brand { gap: 10px; font: 700 21px var(--display); text-decoration: none; }
 .brand .circles { width: 48px; }
+.languages { display: flex; padding: 3px; border-radius: 999px; background: var(--deep); }
+.top .languages { margin-left: auto; }
+.languages a {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 38px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.languages [aria-current] { background: var(--both); color: var(--ink); }
+@media (max-width: 480px) {
+  .top { gap: 12px; }
+  .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 350px) {
+  .brand .circles { display: none; }
+}
 
 /* Home */
 .home { display: grid; gap: 36px; max-width: 1240px; margin: 0 auto; padding: 12px var(--gutter) 0; }
@@ -311,7 +331,7 @@ input[type='range']::-moz-range-thumb {
   padding: 12px var(--gutter) max(20px, env(safe-area-inset-bottom));
 }
 .session nav { display: flex; justify-content: space-between; align-items: center; }
-.session nav > * { min-height: 44px; padding: 0; border: 0; border-radius: 4px; display: inline-flex; align-items: center; font: 500 16px 'Figtree Variable', system-ui, sans-serif; text-decoration: underline; }
+.session nav > :not(.languages) { min-height: 44px; padding: 0; border: 0; border-radius: 4px; display: inline-flex; align-items: center; font: 500 16px 'Figtree Variable', system-ui, sans-serif; text-decoration: underline; }
 .session .circles { width: min(100%, 440px, 64dvh); margin: auto auto 0; }
 .session .circles circle { transition: transform 0.6s linear; }
 .now { margin-bottom: auto; text-align: center; text-wrap: balance; }

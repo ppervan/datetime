@@ -2,11 +2,10 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { CategoryIcon } from '../components/CategoryIcon'
 import { Circles } from '../components/Circles'
 import { CATEGORIES } from '../data/categories'
-import { IDEAS } from '../data/ideas'
+import { IDEAS } from '../data/ideas.hr'
 import type { CategoryId } from '../data/types'
-import { SLOTS, slotLabel, type Slot } from '../lib/duration'
+import { SLOTS } from '../lib/duration'
 import {
-  ideaCount,
   matching,
   nextIdea,
   readFilters,
@@ -14,32 +13,19 @@ import {
   type Filters,
   type PlaceFilter,
 } from '../lib/filters'
+import { useLanguage } from '../lib/useLanguage'
 
-const DIAL: Record<Slot, [string, string]> = {
-  15: ['15', 'min'],
-  30: ['30', 'min'],
-  45: ['45', 'min'],
-  60: ['1', 'sat'],
-  90: ['1,5', 'sata'],
-  120: ['2', 'sata'],
-  180: ['3', 'sata'],
-}
-const TICKS = ['15', '30', '45', '1 h', '1,5 h', '2 h', '3 h']
-
-const PLACES: { id: PlaceFilter; name: string }[] = [
-  { id: 'sve', name: 'Svejedno' },
-  { id: 'kuca', name: 'Kod kuće' },
-  { id: 'vani', name: 'Vani' },
-]
+const PLACES: PlaceFilter[] = ['sve', 'kuca', 'vani']
 
 export function HomePage() {
+  const { ui, path } = useLanguage()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const filters = readFilters(params)
   const pool = matching(IDEAS, filters)
   const index = SLOTS.indexOf(filters.slot)
   const at = index / (SLOTS.length - 1)
-  const [amount, unit] = DIAL[filters.slot]
+  const [amount, unit] = ui.dial[filters.slot]
 
   const update = (patch: Partial<Filters>) =>
     setParams(writeFilters({ ...filters, ...patch }), { replace: true, preventScrollReset: true })
@@ -53,17 +39,17 @@ export function HomePage() {
 
   return (
     <main>
-      <title>Date Time: ideje za vas dvoje</title>
+      <title>{ui.title}</title>
       <form
         className="home"
         onSubmit={(e) => {
           e.preventDefault()
           const idea = nextIdea(pool, new Set())
-          if (idea) navigate(`/ideja/${idea.id}${writeFilters(filters)}`)
+          if (idea) navigate(path(`/ideja/${idea.id}${writeFilters(filters)}`))
         }}
       >
         <section className="when">
-          <h1>Koliko imate vremena jedno za drugo?</h1>
+          <h1>{ui.howLong}</h1>
           <Circles together={0.45 + at * 0.45}>
             <strong>{amount}</strong>
             <span>{unit}</span>
@@ -74,50 +60,50 @@ export function HomePage() {
             min={0}
             max={SLOTS.length - 1}
             value={index}
-            aria-label="Trajanje"
-            aria-valuetext={slotLabel(filters.slot)}
+            aria-label={ui.duration}
+            aria-valuetext={ui.slots[filters.slot]}
             style={{ '--at': at }}
             onChange={(e) => update({ slot: SLOTS[Number(e.target.value)]! })}
           />
           <div className="ticks" aria-hidden="true">
-            {TICKS.map((tick, i) => (
-              <span key={tick} className={i === index ? 'on' : undefined}>{tick}</span>
+            {SLOTS.map((slot) => (
+              <span key={slot} className={slot === filters.slot ? 'on' : undefined}>{ui.ticks[slot]}</span>
             ))}
           </div>
         </section>
 
         <section className="what">
           <fieldset>
-            <legend>Što vam se radi?</legend>
-            <p>Odaberite jedno ili više. Ako preskočite, iznenadit ćemo vas.</p>
+            <legend>{ui.whatKind}</legend>
+            <p>{ui.whatKindHint}</p>
             <div className="categories">
-              {CATEGORIES.map((c) => (
-                <label key={c.id}>
+              {CATEGORIES.map((id) => (
+                <label key={id}>
                   <input
                     type="checkbox"
-                    checked={filters.categories.includes(c.id)}
-                    onChange={() => toggle(c.id)}
+                    checked={filters.categories.includes(id)}
+                    onChange={() => toggle(id)}
                   />
-                  <CategoryIcon id={c.id} />
-                  <strong>{c.name}</strong>
-                  <small>{c.hint}</small>
+                  <CategoryIcon id={id} />
+                  <strong>{ui.categories[id].name}</strong>
+                  <small>{ui.categories[id].hint}</small>
                 </label>
               ))}
             </div>
           </fieldset>
 
           <fieldset>
-            <legend>Gdje?</legend>
+            <legend>{ui.where}</legend>
             <div className="segments">
-              {PLACES.map((p) => (
-                <label key={p.id}>
+              {PLACES.map((place) => (
+                <label key={place}>
                   <input
                     type="radio"
                     name="place"
-                    checked={filters.place === p.id}
-                    onChange={() => update({ place: p.id })}
+                    checked={filters.place === place}
+                    onChange={() => update({ place })}
                   />
-                  {p.name}
+                  {ui.places[place]}
                 </label>
               ))}
             </div>
@@ -125,8 +111,8 @@ export function HomePage() {
 
           <label className="switch">
             <span>
-              <strong>Samo besplatno</strong>
-              <small>Bez ulaznica, najma, posebne opreme i kupovine</small>
+              <strong>{ui.freeOnly}</strong>
+              <small>{ui.freeOnlyHint}</small>
             </span>
             <input
               id="free-only"
@@ -140,11 +126,9 @@ export function HomePage() {
 
         <div className="go">
           <p aria-live="polite">
-            {pool.length > 0
-              ? `${ideaCount(pool.length)} za vaš odabir`
-              : 'Za ovaj odabir još nemamo ideju. Promijenite trajanje ili neki od uvjeta.'}
+            {pool.length > 0 ? ui.matches(pool.length) : ui.noMatches}
           </p>
-          <button className="primary" disabled={pool.length === 0}>Predloži nam ideju</button>
+          <button className="primary" disabled={pool.length === 0}>{ui.suggest}</button>
         </div>
       </form>
     </main>

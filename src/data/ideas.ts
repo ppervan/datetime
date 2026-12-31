@@ -142,20 +142,7 @@ export const IDEAS: Idea[] = [
       { text: 'Naplatite ulog i dogovorite uzvrat.', share: 2 },
     ],
   },
-  {
-    id: 'zimske-igre-u-parku',
-    category: 'igre',
-    title: 'Zimske igre u parku',
-    summary: 'Ako ima snijega, igrate se grudama. Ako ga nema, češerima. Medalje su iste.',
-    min: 30, max: 90, place: 'vani', free: true, season: 'zima', needs: ['rukavice', 'topla odjeća'],
-    steps: [
-      { text: 'Skupite deset gruda ili češera i odaberite deblo za metu.', share: 1 },
-      { text: 'Prva disciplina: gađanje mete, svaki put korak dalje.', share: 3 },
-      { text: 'Druga disciplina: tko u pet minuta sagradi viši toranj od snijega, grančica ili kamenja.', share: 3 },
-      { text: 'Treća disciplina: hodanje točno po tuđim stopama, i to unatrag.', share: 2 },
-      { text: 'Proglasite pobjedu i požurite na toplo.', share: 1 },
-    ],
-  },
+  
   {
     id: 'kucna-tombola',
     category: 'igre',
